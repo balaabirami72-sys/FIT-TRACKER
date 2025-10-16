@@ -1,0 +1,148 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <stdexcept>
+using namespace std;
+
+// ------------------- Class for Exercise -------------------
+class Exercise {
+public:
+    string name;
+    int duration; // in minutes
+    int caloriesBurned;
+
+    Exercise(string n = "", int d = 0, int c = 0) {
+        name = n;
+        duration = d;
+        caloriesBurned = c;
+    }
+
+    void display() const {
+        cout << "Exercise: " << name
+             << " | Duration: " << duration << " mins"
+             << " | Calories Burned: " << caloriesBurned << endl;
+    }
+};
+
+// ------------------- Class for Daily Activity -------------------
+class DailyActivity {
+public:
+    string date;
+    vector<Exercise> exercises;
+    int caloriesIntake;
+    int waterIntake; // in ml
+
+    DailyActivity(string d = "") {
+        date = d;
+        caloriesIntake = 0;
+        waterIntake = 0;
+    }
+
+    void addExercise() {
+        string name;
+        int duration, calories;
+        cout << "Enter exercise name: ";
+        cin >> name;
+        cout << "Enter duration (in mins): ";
+        cin >> duration;
+        cout << "Enter calories burned: ";
+        cin >> calories;
+
+        if (duration < 0 || calories < 0)
+            throw invalid_argument("Duration or calories cannot be negative!");
+
+        exercises.push_back(Exercise(name, duration, calories));
+    }
+
+    void logCaloriesAndWater() {
+        cout << "Enter total calorie intake: ";
+        cin >> caloriesIntake;
+        cout << "Enter water intake (ml): ";
+        cin >> waterIntake;
+
+        if (caloriesIntake < 0 || waterIntake < 0)
+            throw invalid_argument("Calories or water intake cannot be negative!");
+    }
+
+    void displayReport() const {
+        cout << "\n--- Daily Report for " << date << " ---" << endl;
+        for (const auto& ex : exercises)
+            ex.display();
+        cout << "Total Calories Intake: " << caloriesIntake << endl;
+        cout << "Total Water Intake: " << waterIntake << " ml" << endl;
+        cout << "--------------------------------------\n";
+    }
+
+    // Calculate total calories burned
+    int totalCaloriesBurned() const {
+        int total = 0;
+        for (const auto& ex : exercises)
+            total += ex.caloriesBurned;
+        return total;
+    }
+
+    // Operator Overloading: Compare two days
+    bool operator>(const DailyActivity& other) const {
+        return this->totalCaloriesBurned() > other.totalCaloriesBurned();
+    }
+
+    bool operator<(const DailyActivity& other) const {
+        return this->totalCaloriesBurned() < other.totalCaloriesBurned();
+    }
+};
+
+// ------------------- Class for Fitness Goal -------------------
+class Goal {
+public:
+    int targetCalories;
+    int targetWater;
+
+    Goal(int cal = 2000, int water = 2000) {
+        targetCalories = cal;
+        targetWater = water;
+    }
+
+    void displayGoal() const {
+        cout << "\n--- Fitness Goal ---" << endl;
+        cout << "Target Calories Intake: " << targetCalories << endl;
+        cout << "Target Water Intake: " << targetWater << " ml" << endl;
+    }
+};
+
+// ------------------- Main -------------------
+int main() {
+    try {
+        Goal goal(2200, 2500);
+        goal.displayGoal();
+
+        DailyActivity day1("2025-10-15");
+        DailyActivity day2("2025-10-16");
+
+        cout << "\nEnter data for Day 1:" << endl;
+        day1.addExercise();
+        day1.logCaloriesAndWater();
+
+        cout << "\nEnter data for Day 2:" << endl;
+        day2.addExercise();
+        day2.logCaloriesAndWater();
+
+        day1.displayReport();
+        day2.displayReport();
+
+        cout << "\n--- Performance Comparison ---" << endl;
+        if (day1 > day2)
+            cout << day1.date << " had better performance (more calories burned)." << endl;
+        else if (day1 < day2)
+            cout << day2.date << " had better performance (more calories burned)." << endl;
+        else
+            cout << "Both days had equal performance." << endl;
+    }
+    catch (const invalid_argument& e) {
+        cerr << "Input Error: " << e.what() << endl;
+    }
+    catch (...) {
+        cerr << "An unexpected error occurred!" << endl;
+    }
+
+    return 0;
+}
