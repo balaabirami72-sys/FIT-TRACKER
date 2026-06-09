@@ -60,8 +60,9 @@ app.use((req, res, next) => {
   // Other ports are firewalled. Default to 5000 if not specified.
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const PORT = 3000;
-server.listen(PORT, "127.0.0.1", () => {
-  log(`serving on port ${PORT}`);
+const PORT = process.env.PORT || 3000; 
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[express] serving on port ${PORT}`);
 });
 })();
